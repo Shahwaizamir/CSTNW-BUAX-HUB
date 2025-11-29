@@ -1,0 +1,263 @@
+-- CSTNW HUB | Orion Library FIXED | Delta Executor
+-- ✅ SAFE URL - Original shlexware repo hijacked (malicious)
+
+local OrionLib = loadstring(game:HttpGet('https://raw.githubusercontent.com/jensonhirst/Orion/main/source'))()
+
+local Window = OrionLib:MakeWindow({
+    Name = "⚔️ CSTNW HUB",
+    HidePremium = false,
+    SaveConfig = true,
+    ConfigFolder = "CSTNW_Orion",
+    IntroEnabled = false
+})
+
+-- MAIN TAB
+local MainTab = Window:MakeTab({
+    Name = "🏠 Main",
+    Icon = "rbxassetid://4483345998"
+})
+
+MainTab:AddSection({
+    Name = "Team & Base"
+})
+
+local TeamDrop = MainTab:AddDropdown({
+    Name = "Select Team",
+    Default = "Red",
+    Options = {"Red", "Blue", "Green", "Yellow"},
+    Callback = function(Option)
+        _G.Team = Option
+        OrionLib:MakeNotification({
+            Name = "Team Selected",
+            Content = Option,
+            Time = 2
+        })
+    end    
+})
+
+MainTab:AddButton({
+    Name = "→ Teleport to Team Base",
+    Callback = function()
+        if _G.Team then
+            local bases = {
+                Red = CFrame.new(150, 5, 150),
+                Blue = CFrame.new(-150, 5, 150),
+                Green = CFrame.new(150, 5, -150),
+                Yellow = CFrame.new(-150, 5, -150)
+            }
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = bases[_G.Team]
+        end
+    end
+})
+
+MainTab:AddSection({
+    Name = "⚔️ Combat"
+})
+
+local GodToggle = MainTab:AddToggle({
+    Name = "God Mode",
+    Default = false,
+    Callback = function(Value)
+        _G.God = Value
+    end    
+})
+
+local InfJumpToggle = MainTab:AddToggle({
+    Name = "Infinite Jump",
+    Default = false,
+    Callback = function(Value)
+        _G.InfJump = Value
+    end    
+})
+
+MainTab:AddSection({
+    Name = "🚀 Movement"
+})
+
+local SpeedSlider = MainTab:AddSlider({
+    Name = "Walk Speed",
+    Min = 16,
+    Max = 300,
+    Default = 16,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 5,
+    ValueName = "Speed",
+    Callback = function(Value)
+        _G.WalkSpeed = Value
+        local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+        if hum then hum.WalkSpeed = Value end
+    end    
+})
+
+local JumpSlider = MainTab:AddSlider({
+    Name = "Jump Power",
+    Min = 50,
+    Max = 300,
+    Default = 50,
+    Color = Color3.fromRGB(255, 255, 255),
+    Increment = 5,
+    ValueName = "Power",
+    Callback = function(Value)
+        _G.JumpPower = Value
+        local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+        if hum then hum.JumpPower = Value end
+    end    
+})
+
+MainTab:AddButton({
+    Name = "✈️ Fly (Toggle)",
+    Callback = function()
+        _G.Fly = not _G.Fly
+        local char = game.Players.LocalPlayer.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+        local root = char.HumanoidRootPart
+        
+        if _G.Fly then
+            local BV = Instance.new("BodyVelocity")
+            BV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+            BV.Velocity = Vector3.new()
+            BV.Parent = root
+            
+            spawn(function()
+                while _G.Fly and char.Parent and root.Parent do
+                    local UIS = game:GetService("UserInputService")
+                    local cam = workspace.CurrentCamera
+                    local move = Vector3.new(0,0,0)
+                    
+                    if UIS:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.A) then move = move - cam.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0,1,0) end
+                    if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0,1,0) end
+                    
+                    BV.Velocity = move * 50
+                    task.wait()
+                end
+                if BV then BV:Destroy() end
+            end)
+        else
+            if root:FindFirstChild("BodyVelocity") then
+                root.BodyVelocity:Destroy()
+            end
+        end
+    end
+})
+
+-- TELEPORTS TAB
+local TPTab = Window:MakeTab({
+    Name = "📍 Teleports",
+    Icon = "rbxassetid://4483362458"
+})
+
+TPTab:AddSection({
+    Name = "Team Bases"
+})
+
+TPTab:AddButton({
+    Name = "Red Base",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(150, 5, 150)
+    end
+})
+
+TPTab:AddButton({
+    Name = "Blue Base",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-150, 5, 150)
+    end
+})
+
+TPTab:AddButton({
+    Name = "Green Base",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(150, 5, -150)
+    end
+})
+
+TPTab:AddButton({
+    Name = "Yellow Base",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-150, 5, -150)
+    end
+})
+
+TPTab:AddButton({
+    Name = "Spawn",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0)
+    end
+})
+
+-- PLAYERS TAB
+local PlayerTab = Window:MakeTab({
+    Name = "👥 Players",
+    Icon = "rbxassetid://4483345998"
+})
+
+local PlayerInput = PlayerTab:AddTextbox({
+    Name = "Player Name",
+    Default = "",
+    TextDisappear = false,
+    Callback = function(Text)
+        _G.TargetPlayer = Text
+    end	 
+})
+
+PlayerTab:AddButton({
+    Name = "→ Teleport to Player",
+    Callback = function()
+        local target = game.Players:FindFirstChild(_G.TargetPlayer)
+        if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0)
+        end
+    end
+})
+
+PlayerTab:AddButton({
+    Name = "← Bring Player",
+    Callback = function()
+        local target = game.Players:FindFirstChild(_G.TargetPlayer)
+        local me = game.Players.LocalPlayer.Character
+        if target and target.Character and me and me:FindFirstChild("HumanoidRootPart") then
+            target.Character.HumanoidRootPart.CFrame = me.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0)
+        end
+    end
+})
+
+-- BACKGROUND LOOPS
+spawn(function()
+    while task.wait(0.1) do
+        if _G.God then
+            local char = game.Players.LocalPlayer.Character
+            local hum = char and char:FindFirstChild("Humanoid")
+            if hum then
+                hum.MaxHealth = math.huge
+                hum.Health = math.huge
+            end
+        end
+    end
+end)
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if _G.InfJump then
+        game.Players.LocalPlayer.Character.Humanoid:ChangeState("Jumping")
+    end
+end)
+
+-- RESPAWN HANDLER
+game.Players.LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(1)
+    local char = game.Players.LocalPlayer.Character
+    local hum = char:WaitForChild("Humanoid")
+    hum.WalkSpeed = _G.WalkSpeed or 16
+    hum.JumpPower = _G.JumpPower or 50
+end)
+
+OrionLib:Init()
+
+OrionLib:MakeNotification({
+    Name = "✅ CSTNW HUB Loaded!",
+    Content = "Safe Orion | Delta Ready",
+    Time = 4
+})
